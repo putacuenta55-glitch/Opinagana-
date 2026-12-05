@@ -175,8 +175,8 @@
       <!-- Progreso hacia retiro -->
       <div class="card">
         <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600;">
-          <span>Progreso para retirar (Mínimo 10.00 €)</span>
-          <span id="progress-text">0.00 € / 10.00 €</span>
+          <span>Progreso para retirar (Mínimo 2.00 €)</span>
+          <span id="progress-text">0.00 € / 2.00 €</span>
         </div>
         <div class="progress-bar">
           <div class="progress-fill" id="progress-fill"></div>
@@ -295,7 +295,7 @@
 
       const bitlabsUrl = `https://bitlabs.ai/?uid=${user.id}&token=${BITLABS_TOKEN}`;
       
-      document.getElementById('bitlabs-iframe').src = bitlabsUrl;
+      document.getElementById('bitlabs-btn').href = bitlabsUrl;
     }
 
     function updateBalanceUI() {
