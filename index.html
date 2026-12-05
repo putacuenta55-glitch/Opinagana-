@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>OpinaGana - App de Encuestas</title>
+<style>
+:root { --primary: #2563eb; --secondary: #10b981; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+header { background: var(--card); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.logo { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+.logo span { color: var(--secondary); }
+.wallet-pill { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 6px 14px; border-radius: 50px; font-weight: 700; color: #065f46; cursor: pointer; }
+.container { padding: 16px; max-width: 500px; margin: 0 auto; }
+.section { display: none; }
+.section.active { display: block; }
+h2 { font-size: 1.2rem; margin-bottom: 14px; }
+.survey-card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.badge { display: inline-block; background: #eff6ff; color: var(--primary); font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 8px; margin-bottom: 6px; }
+.survey-title { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+.survey-time { font-size: 0.8rem; color: var(--muted); }
+.price { font-size: 1.25rem; font-weight: 800; color: var(--secondary); text-align: right; margin-bottom: 6px; }
+.btn { background: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; width: 100%; }
+.btn-green { background: var(--secondary); }
+.admin-box { background: #e2e8f0; border: 2px dashed #94a3b8; border-radius: 16px; padding: 16px; text-align: center; margin-top: 20px; font-size: 0.85rem; color: #475569; }
+.card { background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+.form-group { margin-bottom: 14px; }
+label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+input, select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 1rem; background: #f8fafc; }
+.history-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); display: none; align-items: flex-end; z-index: 200; }
+.modal-sheet { background: var(--card); width: 100%; max-width: 500px; margin: 0 auto; border-radius: 24px 24px 0 0; padding: 24px 20px 32px; }
+.option-btn { display: block; width: 100%; text-align: left; padding: 14px; margin-bottom: 10px; border: 1px solid #cbd5e1; border-radius: 12px; background: #f8fafc; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; justify-content: space-around; padding: 10px 0 14px; box-shadow: 0 -2px 10px rgba(0,0,0,0.06); z-index: 100; }
+.nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); font-size: 0.75rem; font-weight: 600; cursor: pointer; width: 33.3%; }
+.nav-item.active { color: var(--primary); }
+.toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 10px 18px; border-radius: 50px; font-size: 0.85rem; font-weight: 600; display: none; z-index: 300; }
+</style>
+</head>
+<body>
+<header>
+<div class="logo">Opina<span>Gana</span></div>
+<div class="wallet-pill" onclick="switchTab('retirar', document.getElementById('nav-retirar'))">💰 <span id="userBalance">1.50 €</span></div>
+</header>
+<div class="container">
+<div id="encuestas" class="section active">
+<h2>Encuestas para ti hoy</h2>
+<div id="surveyList"></div>
+<iframe src="https://web.bitlabs.ai/?uid=usuario_prueba_1&token=36cfb084-0089-48b1-88ca-23ac022f27cf"
+width="100%" height="600px" frameborder="0" style="border: none; border-radius: 12px; margin-top: 16px;"></iframe>
+
+
+</div>
+<div id="retirar" class="section">
+<h2>Retirar mis ganancias</h2>
+<div class="card">
+<div class="form-group"><label>Método de pago</label><select id="payMethod"><option value="Bizum">Bizum</option><option value="PayPal">PayPal</option><option value="USDT">USDT (TRC20)</option></select></div>
+<div class="form-group"><label>Teléfono Bizum, PayPal o Wallet</label><input type="text" id="payAccount" placeholder="Ej: 600 123 456"></div>
+<div class="form-group"><label>Importe (Mínimo 5.00 €)</label><input type="number" id="payAmount" step="0.50" min="5" value="5.00"></div>
+<button class="btn btn-green" onclick="processWithdraw()">Solicitar Pago</button>
+</div>
+<h2>Últimos movimientos</h2>
+<div class="card" id="historyList"><div class="history-item"><span>🎁 Bono de bienvenida</span><strong style="color: var(--secondary);">+1.50 €</strong></div></div>
+</div>
+<div id="referidos" class="section">
+<h2>Invita y gana el 10%</h2>
+<div class="card">
+<p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 14px;">Comparte tu enlace y gana el <strong>10% de por vida</strong> de lo que generen tus amigos.</p>
+<div class="form-group"><label>Tu enlace personal</label><input type="text" id="refLink" value="https://netlify.app" readonly></div>
+<button class="btn" onclick="copyRef()">📋 Copiar Enlace</button>
+</div>
+</div>
+</div>
+<div class="modal-overlay" id="surveyModal">
+<div class="modal-sheet">
+<span class="badge" id="modalCat">Categoría</span>
+<h3 id="modalTitle" style="margin-bottom: 8px;">Título</h3>
+<p id="modalQuestion" style="margin-bottom: 16px;">Pregunta...</p>
+<div id="modalOptions"></div>
+<button class="btn" style="background: #94a3b8; margin-top: 8px;" onclick="closeModal()">Cancelar</button>
+</div>
+</div>
+<nav class="bottom-nav">
+<button class="nav-item active" id="nav-encuestas" onclick="switchTab('encuestas', this)"><span>📋</span><span>Encuestas</span></button>
+<button class="nav-item" id="nav-retirar" onclick="switchTab('retirar', this)"><span>💸</span><span>Cobrar</span></button>
+<button class="nav-item" id="nav-referidos" onclick="switchTab('referidos', this)"><span>🤝</span><span>Invitar</span></button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+let balance = 1.50, activeSurvey = null;
+const surveys = [
+{ id: 1, title: "Compras en supermercados", time: "3 min", payout: 0.80, category: "Consumo", question: "¿Con qué frecuencia compras en supermercados?", options: ["1 vez a la semana", "2 o 3 veces", "Por internet"] },
+{ id: 2, title: "Uso de móvil y apps", time: "5 min", payout: 1.25, category: "Tecnología", question: "¿Qué sistema usa tu móvil?", options: ["Android", "iPhone (iOS)", "Otro"] },
+{ id: 3, title: "Series y streaming", time: "4 min", payout: 0.95, category: "Ocio", question: "¿Cuántas horas ves series al día?", options: ["Menos de 1h", "1 a 3h", "Más de 3h"] },
+{ id: 4, title: "Bancos y pagos móviles", time: "6 min", payout: 1.50, category: "Finanzas", question: "¿Cómo pagas en tiendas?", options: ["Móvil (NFC)", "Tarjeta", "Efectivo"] }
+];
+function renderSurveys() {
+const list = document.getElementById('surveyList');
+list.innerHTML = surveys.length ? surveys.map(s => `<div class="survey-card"><div><span class="badge">${s.category}</span><div class="survey-title">${s.title}</div><div class="survey-time">⏱️ ${s.time}</div></div><div><div class="price">+${s.payout.toFixed(2)} €</div><button class="btn" onclick="openSurvey(${s.id})">Hacer</button></div></div>`).join('') : '<div class="card">🎉 ¡Completaste todas las encuestas de hoy!</div>';
+}
+function openSurvey(id) {
+activeSurvey = surveys.find(s => s.id === id);
+document.getElementById('modalCat').innerText = activeSurvey.category;
+document.getElementById('modalTitle').innerText = activeSurvey.title;
+document.getElementById('modalQuestion').innerText = activeSurvey.question;
+document.getElementById('modalOptions').innerHTML = activeSurvey.options.map(o => `<button class="option-btn" onclick="finishSurvey()">${o}</button>`).join('');
+document.getElementById('surveyModal').style.display = 'flex';
+}
+function closeModal() { document.getElementById('surveyModal').style.display = 'none'; }
+function finishSurvey() {
+const c = activeSurvey; closeModal(); showToast("⏳ Validando...");
+setTimeout(() => {
+balance += c.payout; document.getElementById('userBalance').innerText = balance.toFixed(2) + " €";
+surveys.splice(surveys.findIndex(s => s.id === c.id), 1); renderSurveys();
+document.getElementById('historyList').innerHTML = `<div class="history-item"><span>✅ ${c.title}</span><strong style="color:var(--secondary)">+${c.payout.toFixed(2)} €</strong></div>` + document.getElementById('historyList').innerHTML;
+showToast(`🎉 +${c.payout.toFixed(2)} € añadidos!`);
+}, 800);
+}
+function processWithdraw() {
+const amt = parseFloat(document.getElementById('payAmount').value), acc = document.getElementById('payAccount').value.trim(), m = document.getElementById('payMethod').value;
+if (!acc) return showToast("⚠️ Pon tu cuenta o teléfono");
+if (isNaN(amt) || amt < 5) return showToast("⚠️ Mínimo 5.00 €");
+if (amt > balance) return showToast("❌ Saldo insuficiente");
+balance -= amt; document.getElementById('userBalance').innerText = balance.toFixed(2) + " €";
+document.getElementById('historyList').innerHTML = `<div class="history-item"><span>💸 Retiro ${m}</span><strong style="color:#ef4444">-${amt.toFixed(2)} €</strong></div>` + document.getElementById('historyList').innerHTML;
+showToast("✅ ¡Solicitud enviada!");
+}
+function switchTab(id, btn) {
+document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+if (btn) btn.classList.add('active');
+}
+function copyRef() {
+navigator.clipboard.writeText(document.getElementById('refLink').value);
+showToast("📋 Enlace copiado");
+}
+function showToast(m) {
+const t = document.getElementById('toast');
+t.innerText = m;
+t.style.display = 'block';
+setTimeout(() => t.style.display = 'none', 2500);
+}
+renderSurveys();
+</script>
+</body>
+</html>
