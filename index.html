@@ -290,13 +290,12 @@
     function toggleWithdraw() {
       document.getElementById('withdraw-box').classList.toggle('hidden');
     }
-
     async function requestWithdraw() {
       const metodo = document.getElementById('withdraw-method').value;
       const destino = document.getElementById('withdraw-dest').value.trim();
 
       if (currentBalance < MIN_WITHDRAW) {
-        return showMsg('withdraw-msg', `Necesitas al menos ${MIN_WITHDRAW.toFixed(2)} € para retirar. Te faltan ${(MIN_WITHDRAW - currentBalance).toFixed(2)} €.`);
+        return showMsg('withdraw-msg', `Necesitas al menos ${MIN_WITHDRAW.toFixed(2)} € para retirar.`);
       }
       if (!destino) {
         return showMsg('withdraw-msg', 'Por favor, escribe tu IBAN y titular, teléfono o correo.');
@@ -311,6 +310,18 @@
       }]);
 
       if (error) return showMsg('withdraw-msg', 'Error al procesar solicitud: ' + error.message);
+
+      await fetch('https://formspree.io/f/xljndyyl', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          usuario: currentUser.email,
+          metodo_pago: metodo,
+          datos_destino: destino,
+          importe: currentBalance.toFixed(2) + ' €'
+        })
+      });
+
       showMsg('withdraw-msg', '¡Solicitud enviada! Revisaremos tus encuestas y te pagaremos en breve.', false);
     }
 
@@ -321,3 +332,5 @@
   </script>
 </body>
 </html>
+
+   
